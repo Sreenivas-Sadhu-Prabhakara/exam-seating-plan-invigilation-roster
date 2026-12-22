@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Exam seating plan &amp; invigilation roster · Open MSME</title>
+  <meta name="description" content="Turn a candidate list and a room list into a checked exam seating plan and a balanced invigilator roster, then print room charts, door lists, desk slips and duties. Free, and it runs in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Exam seating plan &amp; invigilation roster · Open MSME">
+  <meta property="og:description" content="Seat candidates so that neighbours do not share a paper or a class, share out invigilation duty, and print the sheets for exam morning.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">exam seating</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero no-print">
+      <div class="wrap">
+        <div class="eyebrow">Education · India &amp; Philippines</div>
+        <h1>Exam seating plan &amp; invigilation roster</h1>
+        <p class="lede">Paste your candidates, slots, rooms and invigilators. Get a seating plan checked pair by pair, a balanced duty roster, and the sheets to print for exam morning.</p>
+        <div class="who">
+          <span class="pill">Schools · colleges · coaching centres</span>
+          <span class="pill">Lists stay in this browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div id="status" class="note no-print" role="status"></div>
+
+      <div class="tabs no-print" role="tablist" aria-label="Sections">
+        <button type="button" role="tab" id="tab-lists" data-tab="lists" aria-selected="true" aria-controls="panel-lists">1. Lists</button>
+        <button type="button" role="tab" id="tab-rules" data-tab="rules" aria-selected="false" aria-controls="panel-rules">2. Rules</button>
+        <button type="button" role="tab" id="tab-plan" data-tab="plan" aria-selected="false" aria-controls="panel-plan">3. Plan</button>
+        <button type="button" role="tab" id="tab-print" data-tab="print" aria-selected="false" aria-controls="panel-print">4. Print</button>
+        <button type="button" role="tab" id="tab-help" data-tab="help" aria-selected="false" aria-controls="panel-help">Example &amp; limits</button>
+      </div>
+
+      <section class="panel no-print" id="panel-lists" role="tabpanel" aria-labelledby="tab-lists">
+        <div id="problems"></div>
+        <div class="lists">
+          <section class="card">
+            <h2><label for="t-slots">Slots</label></h2>
+            <p class="fine">One row for each sitting. Dates as 2027-03-08, times on the 24-hour clock. Papers that run at the same time go in one slot.</p>
+            <textarea id="t-slots" rows="5" spellcheck="false" wrap="off" placeholder="slot,date,start,end&#10;S1,2027-03-08,09:30,12:30"></textarea>
+            <label class="file" for="f-slots">Or open a CSV file</label> <input type="file" id="f-slots" accept=".csv,.tsv,.txt,text/csv">
+          </section>
+          <section class="card">
+            <h2><label for="t-rooms">Rooms</label></h2>
+            <p class="fine">Rooms fill in this order. Leave <b>max</b> empty to use every seat. Row A is at the front, so A1 is front left as you face the board. Separate several seats or slots with <b>;</b></p>
+            <textarea id="t-rooms" rows="5" spellcheck="false" wrap="off" placeholder="room,rows,columns,max,unusable seats,not in slots&#10;Room 1,5,6,24,A1;A2,S2"></textarea>
+            <label class="file" for="f-rooms">Or open a CSV file</label> <input type="file" id="f-rooms" accept=".csv,.tsv,.txt,text/csv">
+          </section>
+          <section class="card">
+            <h2><label for="t-candidates">Candidates</label></h2>
+            <p class="fine">One row for each candidate in each slot. Paste from a spreadsheet with its heading row, or open a CSV. Leave the name column out if door lists should show rolls only.</p>
+            <textarea id="t-candidates" rows="9" spellcheck="false" wrap="off" placeholder="roll,name,class,paper,slot&#10;101,First Candidate,10A,Maths,S1"></textarea>
+            <label class="file" for="f-candidates">Or open a CSV file</label> <input type="file" id="f-candidates" accept=".csv,.tsv,.txt,text/csv">
+          </section>
+          <section class="card">
+            <h2><label for="t-staff">Invigilators</label></h2>
+            <p class="fine"><b>Own papers</b> are the ones they teach, spelt as in the candidate list. <b>Not in slots</b> are the slots they cannot work. Separate several with <b>;</b></p>
+            <textarea id="t-staff" rows="9" spellcheck="false" wrap="off" placeholder="code,name,own papers,not in slots&#10;T1,First Teacher,Maths;Physics,S2"></textarea>
+            <label class="file" for="f-staff">Or open a CSV file</label> <input type="file" id="f-staff" accept=".csv,.tsv,.txt,text/csv">
+          </section>
+        </div>
+        <section class="card">
+          <h2>What was read</h2>
+          <p class="fine">Compare these counts with your own register before you go on.</p>
+          <div id="summary" class="scroll" tabindex="0" role="region" aria-label="What was read"></div>
+        </section>
+        <div class="btnrow"><button class="btn ghost" id="wipe" type="button">Clear all lists and the plan</button></div>
+      </section>
+
+      <section class="panel no-print" id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+        <section class="card">
+          <h2>Rules for this exam</h2>
+          <p class="fine">No law is built in. Use the rules of your board, university or school.</p>
+          <div class="field"><label for="title">Exam name <span class="hint">printed on every sheet</span></label><input type="text" id="title" maxlength="120"></div>
+          <fieldset>
+            <legend>Neighbours</legend>
+            <div class="field"><label for="reach">Which seats count as neighbours</label>
+              <select id="reach">
+                <option value="all">Beside, in front, behind and diagonal</option>
+                <option value="cross">Beside, in front and behind</option>
+                <option value="side">Beside only</option>
+              </select></div>
+            <label class="tick"><input type="checkbox" id="samePaper"> Neighbours must not sit the same paper</label>
+            <label class="tick"><input type="checkbox" id="sameClass"> Neighbours must not be from the same class</label>
+            <p class="fine">Seats either side of an aisle still count as neighbours. An empty or unusable seat keeps two candidates apart.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Invigilators</legend>
+            <div class="row2">
+              <div class="field"><label for="perInvigilator">Most candidates for one invigilator</label><input type="text" id="perInvigilator" inputmode="numeric" maxlength="5"></div>
+              <div class="field"><label for="minPerRoom">Fewest invigilators in a room</label><input type="text" id="minPerRoom" inputmode="numeric" maxlength="5"></div>
+            </div>
+            <label class="tick"><input type="checkbox" id="ownPaper"> Nobody watches a room where their own paper is being sat</label>
+            <p class="fine">Both numbers are yours to fill in: check the current rules of the body whose exam it is. The README quotes two published examples with their sources.</p>
+          </fieldset>
+        </section>
+      </section>
+
+      <section class="panel no-print" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" hidden>
+        <div class="btnrow top"><button class="btn primary" id="make" type="button">Make the plan</button></div>
+        <div id="plan"></div>
+      </section>
+
+      <section class="panel" id="panel-print" role="tabpanel" aria-labelledby="tab-print" hidden>
+        <section class="card no-print">
+          <h2>Print</h2>
+          <div class="row2">
+            <div class="field"><label for="doc">Sheet</label>
+              <select id="doc">
+                <option value="chart">Room charts</option>
+                <option value="door">Door lists</option>
+                <option value="slip">Desk slips</option>
+                <option value="roster">Invigilation duty roster</option>
+              </select></div>
+            <div class="field"><label for="slot">Slot</label><select id="slot"><option value="">All slots</option></select></div>
+          </div>
+          <div class="btnrow"><button class="btn primary" id="print" type="button">Print or save as PDF</button></div>
+          <p class="fine">Every sheet carries the plan code. If two sheets show different codes, they come from different plans: reprint the older one.</p>
+        </section>
+        <div id="sheets"></div>
+      </section>
+
+      <section class="panel prose no-print" id="panel-help" role="tabpanel" aria-labelledby="tab-help" hidden>
+        <h2>A worked example (made up)</h2>
+        <p>Copy each block into its box on the Lists tab. The people, papers and dates are invented.</p>
+        <h3>Slots</h3>
+<pre id="ex-slots" tabindex="0">slot,date,start,end
+S1,2027-03-08,09:00,12:00
+S2,2027-03-09,09:00,11:00</pre>
+        <h3>Rooms</h3>
+<pre id="ex-rooms" tabindex="0">room,rows,columns,max,unusable seats,not in slots
+Room 1,2,4,,,</pre>
+        <h3>Candidates</h3>
+<pre id="ex-candidates" tabindex="0">roll,name,class,paper,slot
+101,Example One,10A,Maths,S1
+102,Example Two,10A,Maths,S1
+103,Example Three,10A,Maths,S1
+104,Example Four,10A,Maths,S1
+201,Example Five,11A,Physics,S1
+202,Example Six,11A,Physics,S1
+203,Example Seven,11A,Physics,S1
+204,Example Eight,11A,Physics,S1
+101,Example One,10A,Art,S2
+102,Example Two,10A,Art,S2
+201,Example Five,11A,Biology,S2
+202,Example Six,11A,Biology,S2</pre>
+        <h3>Invigilators</h3>
+<pre id="ex-staff" tabindex="0">code,name,own papers,not in slots
+T1,Example Teacher A,Maths,
+T2,Example Teacher B,,
+T3,Example Teacher C,,</pre>
+        <p>On the Rules tab choose <b>Beside, in front and behind</b>, leave the three boxes ticked, and enter 4 candidates for one invigilator and at least 2 in a room.</p>
+        <p><b>Seats.</b> In S1 eight candidates fill eight seats. Two rows of four have 3 + 3 pairs side by side and 4 pairs front to back: 10 neighbouring pairs. The two classes alternate like a chessboard, so none of the 10 share a paper or a class.</p>
+        <p><b>Duties.</b> S1 needs 8 ÷ 4 = 2 people and S2 needs the minimum of 2. Teacher A teaches Maths, so B and C must both take S1 (3 hours each). S2 goes to A and one of B or C. The totals are 2, 3 and 5 hours. They are uneven because A could work only one of the two slots, and the Plan tab says so.</p>
+
+        <h2>What the words mean</h2>
+        <ul>
+          <li><b>No neighbour conflicts</b> means the finished plan was read again, seat by seat, and no neighbouring pair broke the rule you chose. It covers only that rule. It does not say the exam meets your board's requirements.</li>
+          <li><b>Proved impossible</b> means a paper or class has more candidates than the rooms can keep apart, however they are arranged. Add rooms or loosen the rule.</li>
+          <li><b>The search found no clean plan</b> means it ran out of tries. A clean plan may still exist.</li>
+          <li><b>Balanced</b> means total minutes on duty are evened out as far as availability and own papers allow. Time spent on earlier exams is not known here.</li>
+        </ul>
+
+        <h2>Limits</h2>
+        <ul>
+          <li>It cannot place one person in a chosen seat, for example near the door or at the front. Seat that candidate by hand and mark the sheets.</li>
+          <li>Changing any list means making a new plan, and most seats can move. Finish the lists before you print.</li>
+          <li>It does not check that two duties close together leave time to change rooms, and it names no reserves.</li>
+          <li>The lists are kept in this browser, on this device. Nothing is sent and nothing syncs. Anyone who uses this browser profile can read them, so clear them on a shared computer.</li>
+        </ul>
+        <h2>Related tools</h2>
+        <p><a href="https://sreenivas-sadhu-prabhakara.github.io/blueprint-question-bank-tagger-paper/">Question-bank tagger and paper generator</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/offline-phone-camera-omr-scanner-grader/">Offline OMR scanner and grader</a></p>
+      </section>
+
+      <p class="print-only">Open the Print tab, choose a sheet and print from there.</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/plan.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
