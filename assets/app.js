@@ -84,7 +84,8 @@
     else {
       t = [seatingIssues(), dutyIssues()].filter(Boolean).join(". ");
       if (t) t = "Plan " + plan.code + ". " + t + ".";
-      else { t = "Plan " + plan.code + " matches the lists. " + verdict() + " Every duty is filled."; s.className = "note no-print " + (found.pairs ? "good" : ""); }
+      else { t = "Plan " + plan.code + " matches the lists. " + verdict() + " Every duty is filled."; s.className = "note no-print " + (found.pairs && !read.warnings.length ? "good" : ""); }
+      if (read.warnings.length) t += " Before you print, read the " + P.plural(read.warnings.length, "point") + " about your lists on the Plan tab.";
     }
     if (storeError) { t = storeError + " " + t; s.className = "note no-print bad"; }
     if (s.textContent !== t) s.textContent = t;
@@ -147,6 +148,7 @@
     if (!plan) return;
     if (stale()) { note(host, "bad", "The plan below was hidden because the lists or rules have changed. Make the plan again."); return; }
     if (found.faults.length) note(host, "bad", "This plan failed its own check. Do not use it.", found.faults);
+    if (read.warnings.length) note(host, "", "Check your lists before you print. The plan takes them exactly as typed.", read.warnings);
     note(host, found.conflicts.length ? "bad" : found.pairs ? "good" : "", verdict(), found.conflicts.map(function (c) {
       return c.slot + ", " + c.room + ": " + c.a.seat + " (" + c.a.who.roll + ") and " + c.b.seat + " (" + c.b.who.roll + "), same " + c.why;
     }));

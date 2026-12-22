@@ -146,6 +146,17 @@ test("case and spacing are ignored; other look-alikes are named to the user", ()
   assert.match(w, /papers are treated as different.*“Maths” and “Mathematics”/);
   assert.match(w, /classes are treated as different.*“10-A” and “10A”/);
   assert.doesNotMatch(w, /10B/);
+  const short = P.readInput(raw({ rooms: ROOM + "H,5,5,,,\n", candidates: HEAD + "1,A,9,Phy,S1\n2,B,10,Physics,S1\n3,C,11,Eng.,S1\n4,D,12,English,S1\n5,E,8,Business Studies,S1\n6,F,7,Business Maths,S1\n" })).warnings.join("\n");
+  assert.match(short, /“Phy” and “Physics”/); assert.match(short, /“Eng\.” and “English”/); assert.doesNotMatch(short, /Business/);
+});
+test("one room typed two ways is pointed out, because it would be filled twice", () => {
+  const cand = HEAD + people([["10A", "Maths", 2]]);
+  assert.match(P.readInput(raw({ rooms: ROOM + "Room 1,5,5,,,\nRoom1,5,5,,,\n", candidates: cand })).warnings.join(), /“Room 1” and “Room1” may be one room/);
+  assert.deepEqual(P.readInput(raw({ rooms: ROOM + "Room 1,5,5,,,\nRoom 2,5,5,,,\n", candidates: cand })).warnings, []);
+});
+test("a roll such as 7E11 (class 7E) is a roll, and rolls that restart in each class are explained", () => {
+  assert.deepEqual(P.readInput(raw({ rooms: ROOM + "H,5,5,,,\n", candidates: HEAD + "7E11,A,7E,Maths,S1\n" })).errors, []);
+  fails({ rooms: ROOM + "H,5,5,,,\n", candidates: HEAD + "1,A,10A,Maths,S1\n1,B,11B,Physics,S1\n" }, /rolls restart in each class, put the class in front, like 11B-1/);
 });
 
 /* ---- 4. Dates, times and overlapping slots ---- */

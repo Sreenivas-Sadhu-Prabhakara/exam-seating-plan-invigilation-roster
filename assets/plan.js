@@ -116,7 +116,9 @@
   function lookAlike(a, b) {
     var x = norm(a), y = norm(b), bare = /[^\p{L}\p{M}\p{N}]/gu;
     if (x.replace(bare, "") === y.replace(bare, "")) return true;
-    return /^\p{L}+$/u.test(x) && /^\p{L}+$/u.test(y) && x.slice(0, 4).length === 4 && x.slice(0, 4) === y.slice(0, 4);
+    /* single words: Maths / Mathematics, Phy / Physics, Eng. / English */
+    var word = /^\p{L}+\.?$/u, n = Math.min(4, x.replace(".", "").length, y.replace(".", "").length);
+    return word.test(x) && word.test(y) && n >= 3 && x.slice(0, n) === y.slice(0, n);
   }
 
   /* ---- reading the input -------------------------------------------------------------------- */
@@ -165,18 +167,19 @@
       for (var a = 0; a < rows; a++) for (var b = 0; b < cols; b++) known.add(seatName(a, b));
       var blocked = Array.from(new Set(list(r.blocked).map(function (x) { return x.toUpperCase(); })));
       blocked.forEach(function (x) { if (!known.has(x)) errors.push(at + "unusable seat “" + x + "” is not in this room (A1 to " + seatName(rows - 1, cols - 1) + "). Separate seats with ;"); });
+      rooms.forEach(function (x) { if (lookAlike(x.name, r.room)) warnings.push("Rooms “" + x.name + "” and “" + r.room + "” may be one room listed twice. If they are, delete one line, or two candidates can be sent to the same seat."); });
       rooms.push({ name: r.room, rows: rows, cols: cols, max: max, blocked: blocked, off: offSlots(r.off, at) });
     });
 
     var papers = new Map(), classes = new Map(), people = new Map(), seen = new Map(), candidates = [], unnamed = 0;
     t.candidates.forEach(function (c) {
       var at = "Candidates, line " + c.line + ": ", key = norm(c.roll);
-      if (/^\d(\.\d+)?e\+?\d+$/i.test(c.roll)) { errors.push(at + "roll “" + c.roll + "” was shortened by the spreadsheet and digits are lost. Format the column as text and export again."); return; }
+      if (/^\d(\.\d+)?e\+\d+$/i.test(c.roll)) { errors.push(at + "roll “" + c.roll + "” was shortened by the spreadsheet and digits are lost. Format the column as text and export again."); return; }
       if (!slotNames.has(norm(c.slot))) { errors.push(at + "slot “" + c.slot + "” is not in your slots list."); return; }
       var slot = slotNames.get(norm(c.slot)), cls = spelling(classes, c.cls), paper = spelling(papers, c.paper), who = people.get(key);
       if (!who) people.set(key, who = { roll: c.roll, name: c.name, cls: cls, line: c.line });
       else if (norm(who.name) !== norm(c.name) || who.cls !== cls) {
-        errors.push(at + "roll " + c.roll + " is “" + c.name + ", " + cls + "” here but “" + who.name + ", " + who.cls + "” on line " + who.line + "."); return;
+        errors.push(at + "roll " + c.roll + " is “" + c.name + ", " + cls + "” here but “" + who.name + ", " + who.cls + "” on line " + who.line + "." + (who.cls === cls ? "" : " One roll must be one person. If rolls restart in each class, put the class in front, like " + cls + "-" + c.roll + ".")); return;
       }
       if (seen.has(key + "\n" + slot)) { errors.push(at + "roll " + c.roll + " is already in slot " + slot + " on line " + seen.get(key + "\n" + slot) + ". Nobody can sit two papers at once."); return; }
       seen.set(key + "\n" + slot, c.line);

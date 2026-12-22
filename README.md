@@ -89,6 +89,9 @@ is on the page under **Example & limits**, and the tests hold its figures to the
   almost every test. It does not know about duties in earlier exams.
 - **Spelling matters.** "Maths" and "Mathematics" are two papers to the tool. Capitals and spaces are
   ignored and likely look-alikes are pointed out, but you must read the warning.
+- **Seats are settled before duties.** A duty shown as SHORT because of the own-paper rule might be
+  filled under a different seating. The tool does not go back and try one.
+- **There is no backup file.** Keep your own spreadsheets: the browser copy can be cleared.
 - **An aisle does not separate neighbours.** An empty or unusable seat does.
 - **It does not** place one person in a chosen seat, plan extra time, check that two duties close
   together leave time to change rooms, name reserves, or run past midnight.
